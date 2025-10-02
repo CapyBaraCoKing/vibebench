@@ -1,0 +1,4 @@
+{
+  "title": "FizzBuzz",
+  "description": "Generate a Python script named `solution.py` that implements the FizzBuzz logic from 1 to 100 and prints the output to the console."
+}

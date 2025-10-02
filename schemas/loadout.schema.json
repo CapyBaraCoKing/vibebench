@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Loadout",
+  "description": "Schema for a VibeBench Loadout configuration.",
+  "type": "object",
+  "properties": {
+    "title": {
+      "description": "The display name of the Loadout.",
+      "type": "string"
+    },
+    "config": {
+      "description": "The configuration for the AI agent, including model, prompt, and parameters.",
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string",
+          "description": "Identifier for the AI model to be used (e.g., 'gpt-4-turbo')."
+        },
+        "prompt_template": {
+          "type": "string",
+          "description": "The path to the prompt template file."
+        }
+      },
+      "required": ["model"]
+    }
+  },
+  "required": ["title", "config"]
+}

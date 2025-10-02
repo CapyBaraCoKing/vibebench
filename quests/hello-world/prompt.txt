@@ -1,0 +1,2 @@
+Your task is to create a single file named `solution.txt`. The content of this file should be exactly:
+Hello, World!

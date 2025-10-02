@@ -1,0 +1,10 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# VibeBench specific
+vibebench.db
+*.log
+/tmp/vibebench_*/
