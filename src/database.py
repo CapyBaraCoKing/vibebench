@@ -1,6 +1,7 @@
 import sqlite3
 import uuid
 from typing import Optional
+from datetime import datetime
 
 DB_FILE = "vibebench.db"
 
@@ -42,6 +43,39 @@ def create_tables():
     conn.commit()
     conn.close()
     print(f"Database tables created successfully in '{DB_FILE}'.")
+
+def create_run(quest_id: str, loadout_id: str) -> str:
+    """
+    Creates a new run record in the database and returns the new run's ID.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    new_run_id = str(uuid.uuid4())
+    started_at = datetime.utcnow().isoformat()
+
+    cursor.execute("""
+        INSERT INTO runs (id, quest_id, loadout_id, status, started_at)
+        VALUES (?, ?, ?, 'pending', ?)
+    """, (new_run_id, quest_id, loadout_id, started_at))
+
+    conn.commit()
+    conn.close()
+
+    return new_run_id
+
+def get_run(run_id: str) -> Optional[sqlite3.Row]:
+    """
+    Retrieves a single run from the database by its ID.
+    """
+    conn = get_db_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM runs WHERE id = ?", (run_id,))
+    run = cursor.fetchone()
+
+    conn.close()
+    return run
 
 def main():
     """

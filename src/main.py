@@ -1,45 +1,21 @@
-import argparse
-from . import runner, database
+import uvicorn
+from .api import app
+from . import database
 
 def main():
     """
-    Main entry point for the VibeBench CLI.
+    Main entry point for VibeBench.
+    Initializes the database and starts the Harness API server.
     """
-    parser = argparse.ArgumentParser(
-        description="VibeBench: The Builder's Proving Ground for AI."
-    )
-    subparsers = parser.add_subparsers(dest="command", required=True)
+    # --- Initialize Database ---
+    # Ensures the database and tables are created before the API starts.
+    print("Initializing database...")
+    database.create_tables()
 
-    # --- The 'run' command ---
-    run_parser = subparsers.add_parser(
-        "run", help="Execute a single Quest run with a specific Loadout."
-    )
-    run_parser.add_argument(
-        "--quest",
-        type=str,
-        required=True,
-        help="The ID of the Quest to run (e.g., 'fizz-buzz')."
-    )
-    run_parser.add_argument(
-        "--loadout",
-        type=str,
-        required=True,
-        help="The ID of the Loadout to use (e.g., 'gpt-4-turbo')."
-    )
-
-    # --- The 'init-db' command ---
-    init_db_parser = subparsers.add_parser(
-        "init-db", help="Initialize or re-initialize the VibeBench database."
-    )
-
-    args = parser.parse_args()
-
-    if args.command == "run":
-        # This now calls the actual Quest Runner
-        runner.execute_run(args.quest, args.loadout)
-    elif args.command == "init-db":
-        print("Initializing database...")
-        database.create_tables()
+    # --- Start Harness API ---
+    # The API provides endpoints to manage and monitor Quests and Runs.
+    print("Starting VibeBench Harness API...")
+    uvicorn.run(app, host="0.0.0.0", port=8000)
 
 if __name__ == "__main__":
     main()
