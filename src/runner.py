@@ -70,9 +70,14 @@ def execute_run(quest_id: str, loadout_id: str):
     try:
         prompt_path = os.path.join(quest_dir, "prompt.txt")
 
-        # In a real scenario, the loadout config would specify the agent script.
-        # For now, we hardcode the reference agent.
-        agent_script_path = os.path.abspath("src/agent.py")
+        loadout_file_path = os.path.join("loadouts", f"{loadout_id}.json")
+        if not os.path.isfile(loadout_file_path):
+            raise FileNotFoundError(f"Loadout file not found: {loadout_file_path}")
+
+        with open(loadout_file_path, "r") as f:
+            loadout_config = json.load(f)
+
+        agent_script_path = os.path.abspath(loadout_config["agent_script"])
         _execute_agent(prompt_path, run_dir, agent_script_path)
 
         validate_script_path = os.path.join(quest_dir, "validate.sh")
