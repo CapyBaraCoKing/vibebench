@@ -41,18 +41,18 @@ def _execute_agent(prompt_path: str, output_dir: str, agent_script_path: str):
     print(process.stdout)
 
 
-def execute_run(quest_id: str, loadout_id: str):
+def execute_run(quest_id: str, loadout_id: str, run_id: str):
     """
     Executes a full quest run in an isolated environment.
     """
-    run_id = str(uuid.uuid4())
     start_time = datetime.now(UTC)
     print(f"[{run_id}] Starting run for Quest '{quest_id}' with Loadout '{loadout_id}'...")
 
     conn = database.get_db_connection()
+    # The 'run' record is now created by the API, so we just update its status
     conn.execute(
-        "INSERT INTO runs (id, quest_id, loadout_id, status, started_at) VALUES (?, ?, ?, ?, ?)",
-        (run_id, quest_id, loadout_id, "running", start_time.isoformat()),
+        "UPDATE runs SET status = ? WHERE id = ?",
+        ("running", run_id),
     )
     conn.commit()
 
@@ -122,17 +122,38 @@ def execute_run(quest_id: str, loadout_id: str):
 
 def main():
     """For direct testing of the runner."""
+    import uuid
+    from datetime import datetime, UTC
+
     print("--- Testing Quest Runner with External Agent ---")
 
     if os.path.exists(database.DB_FILE):
         os.remove(database.DB_FILE)
     database.create_tables()
 
-    print("\n--- Running 'hello-world' Quest ---")
-    execute_run("hello-world", "mock-loadout")
+    conn = database.get_db_connection()
 
+    # --- Run 'hello-world' ---
+    print("\n--- Running 'hello-world' Quest ---")
+    hw_run_id = str(uuid.uuid4())
+    conn.execute(
+        "INSERT INTO runs (id, quest_id, loadout_id, status, started_at) VALUES (?, ?, ?, ?, ?)",
+        (hw_run_id, "hello-world", "mock-loadout", "pending", datetime.now(UTC).isoformat()),
+    )
+    conn.commit()
+    execute_run("hello-world", "mock-loadout", hw_run_id)
+
+    # --- Run 'fizz-buzz' ---
     print("\n--- Running 'fizz-buzz' Quest ---")
-    execute_run("fizz-buzz", "mock-loadout")
+    fb_run_id = str(uuid.uuid4())
+    conn.execute(
+        "INSERT INTO runs (id, quest_id, loadout_id, status, started_at) VALUES (?, ?, ?, ?, ?)",
+        (fb_run_id, "fizz-buzz", "mock-loadout", "pending", datetime.now(UTC).isoformat()),
+    )
+    conn.commit()
+    execute_run("fizz-buzz", "mock-loadout", fb_run_id)
+
+    conn.close()
 
 if __name__ == "__main__":
     main()

@@ -35,8 +35,24 @@ def main():
     args = parser.parse_args()
 
     if args.command == "run":
-        # This now calls the actual Quest Runner
-        runner.execute_run(args.quest, args.loadout)
+        # For direct CLI runs, we'll need to create the DB record here first
+        # This is a bit of a workaround to keep the CLI functional after API changes
+        import uuid
+        from datetime import datetime, UTC
+
+        run_id = str(uuid.uuid4())
+        start_time = datetime.now(UTC)
+
+        conn = database.get_db_connection()
+        conn.execute(
+            "INSERT INTO runs (id, quest_id, loadout_id, status, started_at) VALUES (?, ?, ?, ?, ?)",
+            (run_id, args.quest, args.loadout, "pending", start_time.isoformat()),
+        )
+        conn.commit()
+        conn.close()
+
+        runner.execute_run(args.quest, args.loadout, run_id)
+
     elif args.command == "init-db":
         print("Initializing database...")
         database.create_tables()
